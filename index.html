@@ -1,0 +1,157 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<script src="https://telegram.org/js/telegram-web-app.js"></script><title>BorzovBot</title>
+<style>
+:root{--bg:#070709;--text:#fff;--muted:#8b8b94;--accent:#7c5cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:110px;overflow-x:hidden}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1}
+.wrap{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:12px 14px}
+.top-head{display:flex;justify-content:space-between;align-items:center;padding:8px 4px 14px;font-weight:700;font-size:18px}
+.card{background:linear-gradient(145deg,#17171b,#101013);border:1px solid rgba(255,255,255,.05);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}
+.btn-card{display:flex;align-items:center;gap:12px;cursor:pointer;background:linear-gradient(145deg,#1b1b20,#121216);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:14px 16px;margin-bottom:12px}
+.btn-card:active{transform:scale(.98)}
+.btn-card .icon{font-size:24px;width:34px;text-align:center}
+.btn-card .arrow{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#222228;display:flex;align-items:center;justify-content:center;color:#bbb;font-size:16px}
+.title{font-weight:700;font-size:16px}.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.badge.online{background:#16a34a;color:#fff}.badge.free{background:#ec4899;color:#fff}.badge.new{background:#3b82f6;color:#fff}
+.hero{position:relative;border-radius:24px;overflow:hidden;padding:20px;min-height:210px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(135deg,#12132a,#1c1030 60%,#0d0d12);border:1px solid rgba(255,255,255,.07)}
+.hero.wall-car{background:linear-gradient(135deg,#0b1f3a,#132b4f 55%,#070709)}
+.hero.wall-neon{background:linear-gradient(135deg,#2a0b36,#3f0d52 55%,#070709)}
+.hero h2{margin:6px 0 2px;font-size:26px;line-height:1.1}.hero p{margin:0;color:#cfcfd6;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tier-card{background:linear-gradient(150deg,#19191e,#111114);border:1px solid rgba(255,255,255,.06);border-radius:22px;padding:14px;cursor:pointer}
+.tier-card h3{margin:10px 0 4px;font-size:18px}
+.price{font-size:20px;font-weight:800;margin-top:8px}.price small{font-size:12px;color:var(--muted);font-weight:400}
+.big-num{font-size:34px;font-weight:800;line-height:1}
+.stat-card .label{color:var(--muted);font-size:13px}.stat-card .val{font-size:26px;font-weight:800;margin:6px 0 2px}
+.dock-wrap{position:fixed;left:0;right:0;bottom:14px;z-index:10;display:flex;justify-content:center;gap:8px;padding:0 12px}
+.dock{background:rgba(24,24,28,.92);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08);border-radius:999px;display:flex;gap:4px;padding:6px}
+.dock button,.profile-fab{background:transparent;border:none;color:#9a9aa5;width:50px;height:46px;border-radius:999px;font-size:20px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dock button.active{background:#2a2a31;color:#fff}
+.profile-fab{background:rgba(24,24,28,.92);border:1px solid rgba(255,255,255,.08);width:58px;height:58px;font-size:24px}
+.profile-fab.active{background:#fff;color:#000}
+.avatar{width:86px;height:86px;border-radius:50%;margin:6px auto 10px;background:#222;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;border:2px solid rgba(255,255,255,.12);overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.pill-balance{display:inline-flex;align-items:center;gap:8px;background:#1e1e24;padding:10px 18px;border-radius:999px;font-weight:700;margin:8px auto 14px;cursor:pointer}
+.copy-row{display:flex;align-items:center;justify-content:space-between}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}.modal{background:#141418;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:20px;border-top:1px solid rgba(255,255,255,.1)}
+.modal h3{margin:0 0 12px}.modal-btn{width:100%;padding:14px;border-radius:14px;border:none;margin-bottom:8px;background:#23232a;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.modal-btn.primary{background:var(--accent)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#222;padding:10px 16px;border-radius:999px;z-index:99;display:none;font-size:13px;border:1px solid rgba(255,255,255,.12)}
+</style></head><body>
+<canvas id="snow"></canvas><div class="toast" id="toast"></div>
+<div class="wrap"><div class="top-head"><span>BorzovBot</span><span>⋮</span></div><div id="app"></div></div>
+<div class="dock-wrap"><div class="dock">
+<button id="nav-home" onclick="setTab('home')">🏠</button>
+<button id="nav-shop" onclick="setTab('shop')">📦</button>
+<button id="nav-support" onclick="setTab('support')">💬</button>
+<button id="nav-info" onclick="setTab('info')">ⓘ</button>
+</div><button class="profile-fab" id="nav-profile" onclick="setTab('profile')">👤</button></div>
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modalContent"></div></div>
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+const params=new URLSearchParams(location.search);
+const debugUser=params.get("user")||"";
+const initData=tg?.initData||"";
+const isCatbox=location.hostname.includes("catbox");
+async function api(path,opts={}){
+ if(isCatbox) throw new Error("offline");
+ const headers={"Content-Type":"application/json","X-Telegram-Init-Data":initData,"X-Debug-User":debugUser};
+ const res=await fetch(path,{...opts,headers:{...headers,...(opts.headers||{})}});
+ if(!res.ok){const e=await res.json().catch(()=>({detail:"Ошибка"}));throw new Error(e.detail||"Ошибка");}
+ return res.json();
+}
+let state={tab:"home",me:null,stats:null};
+const fallbackMe=()=>{
+ let raw={};
+ try{ raw=JSON.parse(localStorage.getItem("borzov_me")||"{}")||{}; }catch{}
+ const u=tg?.initDataUnsafe?.user||{};
+ return {id:params.get("uid")||u.id||8911582991,username:params.get("un")||u.username||"Dev_Borzov",first_name:params.get("fn")||u.first_name||"BORZOV",photo_url:"",balance:+(params.get("bal")||raw.balance||0),spent:+(params.get("sp")||raw.spent||0),snow:+(params.get("sn")||raw.snow||1),wall:params.get("wl")||raw.wall||"default",days_with_us:+(params.get("days")||56),created_at:params.get("cr")||"01.11.2026",projects_count:+(params.get("pc")||raw.pc||0)};
+};
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2200);}
+function openModal(h){document.getElementById("modalContent").innerHTML=h;document.getElementById("modalBg").classList.add("show");}
+function closeModal(){document.getElementById("modalBg").classList.remove("show");}
+async function loadAll(){
+ try{const[me,st]=await Promise.all([api("/api/me"),api("/api/stats")]);state.me=me;state.stats=st;render();}
+ catch(e){state.me=fallbackMe();state.stats={online:1269,servers:362,last_buy:"Купили Реклама · 3 часа · 53 мин назад"};render();}
+}
+function setTab(t){state.tab=t;render();}
+function sendData(payload){ if(tg){ tg.sendData(payload); } else toast("Действие: "+payload); }
+function render(){
+ const me=state.me,st=state.stats,app=document.getElementById("app");
+ ["home","shop","support","info"].forEach(t=>document.getElementById("nav-"+t).classList.toggle("active",state.tab===t));
+ document.getElementById("nav-profile").classList.toggle("active",state.tab==="profile");
+ if(state.tab==="home"){app.innerHTML=`
+ <div class="hero wall-${me.wall||"default"}"><div><span class="badge" style="background:#2a1b4d">BORZOV</span></div>
+ <h2>Свой сервер<br>Black Russia</h2><p>Лаунчер и мод под ключ · от 399 ₽</p></div>
+ <div class="grid2" style="margin-top:12px">
+ <div class="tier-card" onclick="buyItem('ultra')"><div style="font-size:30px">👑</div><h3>ULTRA</h3><div class="sub">лаунчер + мод</div><div class="price">999 ₽ <small>навсегда</small></div></div>
+ <div class="tier-card" onclick="buyItem('pro')"><div style="font-size:30px">💎</div><h3>PRO</h3><div class="sub">лаунчер + мод</div><div class="price">399 ₽ <small>навсегда</small></div></div></div>
+ <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><b>Запуск в 3 шага</b><span class="sub">⏱ 10–15 мин</span></div>
+ <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><span class="badge" style="background:#23232a">1 Проект</span><span class="badge" style="background:#23232a">2 Хостинг</span><span class="badge" style="background:#23232a">3 Доступы боту</span></div></div>
+ <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><span class="badge online">ONLINE</span><span class="sub"> Сейчас играют у клиентов BORZOV</span></div><span style="width:32px;height:32px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center">→</span></div>
+ <div style="display:flex;align-items:baseline;gap:8px;margin-top:12px"><span class="big-num">${st.online}</span><span class="sub">игроков · ${st.servers} серверов</span></div>
+ <div class="sub" style="margin-top:10px">⭐ ${st.last_buy}</div></div>
+ <div class="btn-card" onclick="toast('Сравнение PRO / ULTRA')"><div class="icon">🔍</div><div><div class="title">PRO или ULTRA?</div><div class="sub">Сравни, что входит в каждый</div></div><div class="arrow">→</div></div>
+ <div class="btn-card" onclick="toast('Свежее в ULTRA')"><div class="icon"><span class="badge new">NEW</span></div><div><div class="title">Свежее в ULTRA</div><div class="sub">GUI фракций, отдел кадров, каз...</div></div><div class="arrow">→</div></div>
+ <div class="card" style="display:flex;justify-content:space-between;align-items:center" onclick="buyItem('free')"><div><span class="badge free">FREE</span><div class="title" style="margin-top:8px">Бесплатный проект</div><div class="sub">Для старта: сыровато, без обновлений и поддержки</div></div><div style="font-weight:800;font-size:18px">Бесплатно</div></div>
+ <div class="sub" style="margin:14px 4px 8px">Ещё в магазине</div>
+ <div class="btn-card" onclick="buyItem('private')"><div class="icon">🤫</div><div><div class="title">Приватка</div><div class="sub">3 товара</div></div><div class="arrow">→</div></div>
+ <div class="btn-card" onclick="buyItem('ad')"><div class="icon">📣</div><div><div class="title">Реклама в канале</div><div class="sub">5 товаров</div></div><div class="arrow">→</div></div>`;}
+ if(state.tab==="shop"){app.innerHTML=`<div class="card"><h2 style="margin:0 0 8px">Магазин</h2><div class="sub">Готовые проекты и услуги</div></div>
+ <div class="btn-card" onclick="buyItem('ultra')"><div class="icon">👑</div><div><div class="title">ULTRA — лаунчер + мод</div><div class="sub">999 ₽</div></div><div class="arrow">→</div></div>
+ <div class="btn-card" onclick="buyItem('pro')"><div class="icon">💎</div><div><div class="title">PRO — лаунчер + мод</div><div class="sub">399 ₽</div></div><div class="arrow">→</div></div>
+ <div class="btn-card" onclick="buyItem('private')"><div class="icon">🤫</div><div><div class="title">Приватка</div><div class="sub">299 ₽</div></div><div class="arrow">→</div></div>
+ <div class="btn-card" onclick="buyItem('ad')"><div class="icon">📣</div><div><div class="title">Реклама в канале</div><div class="sub">499 ₽</div></div><div class="arrow">→</div></div>
+ <div class="btn-card" onclick="buyItem('free')"><div class="icon">🎁</div><div><div class="title">Бесплатный проект</div><div class="sub">0 ₽</div></div><div class="arrow">→</div></div>`;}
+ if(state.tab==="support"){app.innerHTML=`<div class="card"><h2 style="margin:0 0 6px">Поддержка</h2><div class="sub">Ответим сразу в Telegram</div></div>
+ <div class="btn-card" onclick="toast('Напиши в поддержку')"><div class="icon">💬</div><div><div class="title">Чат поддержки</div><div class="sub">Онлайн 24/7</div></div><div class="arrow">→</div></div>
+ <div class="card"><b>Твой ID для обращения:</b><div style="font-size:22px;font-weight:800;margin-top:6px">${me.id}</div></div>`;}
+ if(state.tab==="info"){app.innerHTML=`<div class="hero" style="min-height:150px"><span class="badge" style="background:#2a1b4d">О BORZOV</span><h2 style="font-size:22px">BORZOV — готовые проекты</h2></div>
+ <div class="card" style="margin-top:12px">✨ Готовые проекты BLACK RUSSIA под ключ: свой лаунчер, мод, установка на сервер и бесплатные обновления</div>
+ <div class="grid2"><div class="btn-card" style="margin:0" onclick="toast('Наш канал')"><div><div class="title">Наш канал</div><div class="sub">Новости BORZOV</div></div></div>
+ <div class="btn-card" style="margin:0" onclick="toast('Канал ULTRA')"><div><div class="title">Канал ULTRA</div><div class="sub">Обновления и видео</div></div></div>
+ <div class="btn-card" style="margin:0" onclick="toast('Открытый тест')"><div><div class="title">Открытый тест</div><div class="sub">APK тестового сервера</div></div></div>
+ <div class="btn-card" style="margin:0" onclick="toast('Отзывы')"><div><div class="title">Отзывы</div><div class="sub">Что говорят владельцы</div></div></div></div>
+ <div class="sub" style="margin:14px 4px 8px">Документы</div>
+ <div class="btn-card" onclick="toast('Пользовательское соглашение')"><div><div class="title">Пользовательское соглашение</div><div class="sub">Правила покупок</div></div><div class="arrow">→</div></div>
+ <div class="btn-card" onclick="toast('Политика конфиденциальности')"><div><div class="title">Политика конфиденциальности</div><div class="sub">Как храним данные</div></div><div class="arrow">→</div></div>`;}
+ if(state.tab==="profile"){
+ const sn=["Выкл","Лёгкий","Средний","Сильный"], wn={default:"Стандарт",car:"Машина",neon:"Неон"};
+ app.innerHTML=`<div style="text-align:center"><div class="avatar">${me.photo_url?`<img src="${me.photo_url}">`:me.first_name[0]}</div>
+ <div style="font-size:22px;font-weight:800">${me.first_name}</div><div class="sub">@${me.username||"user"}</div>
+ <div class="pill-balance" onclick="topUpModal()">Баланс: ${me.balance} ₽ ›</div></div>
+ <div class="row"><div class="btn-card" onclick="topUpModal()"><div class="icon">💵</div><div class="title">Пополнить</div></div>
+ <div class="btn-card" onclick="historyModal()"><div class="icon">⏳</div><div class="title">История</div></div></div>
+ <div class="grid2">
+ <div class="card stat-card"><div class="label">Проектов</div><div class="val">${me.projects_count}</div><div class="sub">${me.projects_count?"активные":"пока ни одного"}</div></div>
+ <div class="card stat-card"><div class="label">Потрачено</div><div class="val">${me.spent} ₽</div><div class="sub">${me.spent?"спасибо!":"пока без покупок"}</div></div>
+ <div class="card stat-card"><div class="label">С нами</div><div class="val">${me.days_with_us} дней</div><div class="sub">с ${me.created_at}</div></div>
+ <div class="card stat-card"><div class="label">ID</div><div class="val copy-row" onclick="copyId()">${me.id} <span style="font-size:16px;color:#888">⧉</span></div><div class="sub">нужен для поддержки</div></div></div>
+ <div class="btn-card" onclick="copyRef()"><div class="icon">🤝</div><div><div class="title">Пригласи друга</div><div class="sub">+15% с оплат друга</div></div><div class="arrow">→</div></div>
+ <div class="btn-card" onclick="cycleWallpaper()"><div class="icon">🎨</div><div><div class="title">Обои</div><div class="sub">Фон главной карточки: ${wn[me.wall]||me.wall}</div></div><div class="arrow">→</div></div>
+ <div class="btn-card" onclick="cycleSnow()"><div class="icon">❄️</div><div><div class="title">Снег</div><div class="sub">${sn[me.snow]||"Лёгкий"}</div></div><div class="arrow">→</div></div>`;}
+}
+async function topUpModal(){openModal(`<h3>Пополнить баланс</h3>
+<button class="modal-btn primary" onclick="doTopUp(100)">+100 ₽</button>
+<button class="modal-btn" onclick="doTopUp(300)">+300 ₽</button>
+<button class="modal-btn" onclick="doTopUp(500)">+500 ₽</button>
+<button class="modal-btn" onclick="doTopUp(1000)">+1000 ₽</button>
+<button class="modal-btn" onclick="closeModal()">Отмена</button>`);}
+async function doTopUp(a){closeModal();try{const r=await api("/api/topup",{method:"POST",body:JSON.stringify({amount:a})});if(r.invoice_link&&tg){tg.openInvoice(r.invoice_link,s=>{if(s==="paid"){toast("Оплачено!");loadAll();}});}else{toast("Баланс пополнен");loadAll();}}catch(e){sendData("topup:"+a);toast("Счёт отправлен в чат");}}
+async function buyItem(it){try{const r=await api("/api/buy",{method:"POST",body:JSON.stringify({item:it})});toast("Куплено: "+r.project);loadAll();}catch(e){sendData("buy:"+it);toast("Запрос отправлен в чат");}}
+async function historyModal(){try{const l=await api("/api/history");openModal(`<h3>История</h3>${l.length?l.map(i=>`<div style="padding:10px 0;border-bottom:1px solid #222"><div style="font-weight:600">${i.title}</div><div class="sub">${i.amount>0?"+":""}${i.amount} ₽</div></div>`).join(""):"<div class='sub'>Пока пусто</div>"}<button class="modal-btn" style="margin-top:12px" onclick="closeModal()">Закрыть</button>`);}catch(e){toast("История доступна при подключении");}}
+function copyId(){navigator.clipboard?.writeText(String(state.me.id));toast("ID скопирован: "+state.me.id);}
+function copyRef(){navigator.clipboard?.writeText(location.href+"?ref="+state.me.id);toast("Реферальная ссылка скопирована");}
+async function cycleSnow(){const n=(state.me.snow+1)%4;try{await api("/api/prefs",{method:"POST",body:JSON.stringify({snow:n})});state.me.snow=n;}catch(e){state.me.snow=n;}initFlakes();render();}
+async function cycleWallpaper(){const o=["default","car","neon"],n=o[(o.indexOf(state.me.wall)+1)%o.length];try{await api("/api/prefs",{method:"POST",body:JSON.stringify({wall:n})});state.me.wall=n;}catch(e){state.me.wall=n;}render();}
+const canvas=document.getElementById("snow"),ctx=canvas.getContext("2d");let flakes=[];
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight;}addEventListener("resize",resize);resize();
+function initFlakes(){const m=state.me?.snow??1,c=[0,25,60,120][m]||25;flakes=Array.from({length:c},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*2.2+0.8,vy:Math.random()*0.8+0.3,vx:Math.random()*0.4-0.2}));}
+function drawSnow(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="rgba(255,255,255,0.55)";for(const f of flakes){ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y+=f.vy;f.x+=f.vx;if(f.y>canvas.height){f.y=-4;f.x=Math.random()*canvas.width;}}requestAnimationFrame(drawSnow);}
+loadAll().then(()=>{initFlakes();drawSnow();});
+</script></body></html>
